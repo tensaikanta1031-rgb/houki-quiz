@@ -1,0 +1,18 @@
+{
+  "name": "建築法規 一問一答（全151問）",
+  "short_name": "法規一問一答",
+  "description": "建築法規の一問一答（練習問題1〜21・全151問）。ゲーム感覚で覚えられる学習アプリ。",
+  "id": "./houki-quiz.html",
+  "start_url": "./houki-quiz.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1023",
+  "theme_color": "#0f172a",
+  "lang": "ja",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
