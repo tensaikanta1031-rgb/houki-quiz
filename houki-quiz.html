@@ -328,7 +328,7 @@ html{overflow-x:clip}body{overflow-x:clip}.ansl{display:block;margin:2px 0}.ansl
 
     <div class="keys">
       <kbd>Space</kbd> 答えを見る ／ <kbd>1</kbd> まだ ／ <kbd>2</kbd> 覚えた ／ <kbd>←</kbd><kbd>→</kbd> 移動<br>
-      ○×問題： <kbd>O</kbd> ○ ／ <kbd>X</kbd> × ／ <kbd>Esc</kbd> やめる
+      <kbd>Esc</kbd> やめる
     </div>
     <div class="foot">
       <span>記録はこの端末に保存されます<br><span id="ver"></span></span>
@@ -731,12 +731,7 @@ function renderQ(){
   const card = $("card");
   card.classList.remove("shake","pop","ok-glow","ng-glow","slide"); void card.offsetWidth; card.classList.add("slide");
   if(r){ showResult(x, r); return; }
-  if(x.t==="ox"){
-    $("actions").innerHTML = `<button class="big maru" id="bMaru">○<small>O キー</small></button><button class="big batsu" id="bBatsu">×<small>X キー</small></button>`;
-    $("bMaru").onclick = ()=>answerOX("○");
-    $("bBatsu").onclick = ()=>answerOX("×");
-    $("playKeys").innerHTML = `<kbd>O</kbd> ○ ／ <kbd>X</kbd> × で回答 ／ <kbd>Space</kbd> 答えだけ見る ／ <kbd>←</kbd><kbd>→</kbd> 移動 ／ <kbd>Esc</kbd> やめる`;
-  }else{
+  {
     $("actions").innerHTML = `<button class="big show" id="bShow">答えを見る<small>Space</small></button>`;
     $("bShow").onclick = reveal;
     $("playKeys").innerHTML = `<kbd>Space</kbd> 答えを見る → <kbd>1</kbd> まだ ／ <kbd>2</kbd> 覚えた ／ <kbd>←</kbd><kbd>→</kbd> 移動 ／ <kbd>Esc</kbd> やめる`;
@@ -777,13 +772,6 @@ function showResult(x, r){
   $("actions").innerHTML = `<button class="big next" id="bNext">${last?"🏁 結果を見る":"次へ"}<small>Space / →</small></button>`;
   $("bNext").onclick = next;
   $("playKeys").innerHTML = `<kbd>Space</kbd> <kbd>→</kbd> ${last?"結果へ":"次へ"} ／ <kbd>←</kbd> 前へ ／ <kbd>Esc</kbd> やめる`;
-}
-
-function answerOX(v){
-  if(G.res[G.pos]) return;
-  const x = G.deck[G.pos];
-  judge(v===x.a, v);
-  showResult(x, G.res[G.pos]);
 }
 
 function reveal(){
@@ -1017,10 +1005,6 @@ document.addEventListener("keydown", e=>{
   if(k==="ArrowLeft"){ e.preventDefault(); prev(); return; }
   if(k==="Escape"){ quit(); return; }
   if(r) return;
-  if(x.t==="ox" && !G.revealed){
-    if(k==="o" || k==="O") answerOX("○");
-    else if(k==="x" || k==="X") answerOX("×");
-  }
   if(G.revealed){
     if(k==="1") selfJudge(false);
     else if(k==="2") selfJudge(true);
