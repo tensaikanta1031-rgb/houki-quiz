@@ -555,23 +555,24 @@ function migrate(d){
   return d;
 }
 function defaults(){
-  return {st:{}, miss:{}, ok:0, ng:0, best:0, xp:0, high:0, plays:0, sound:true, hideInstall:false,
+  return {oxReset:1, st:{}, miss:{}, ok:0, ng:0, best:0, xp:0, high:0, plays:0, sound:true, hideInstall:false,
     cfg:{order:"seq", target:"all", count:10, types:["ox","fill","calc"], nos:[], tab:"theme"}};
 }
 function load(){
   const d = defaults();
   try{
     const v = JSON.parse(localStorage.getItem(LS));
-    if(v && v.st){ const cfg = Object.assign(d.cfg, v.cfg||{}); return Object.assign(d, v, {cfg}); }
+    if(v && v.st){ const cfg = Object.assign(d.cfg, v.cfg||{}); return Object.assign(d, {oxReset:0}, v, {cfg}); }
     const w = JSON.parse(localStorage.getItem(LS_V2));
-    if(w && w.st){ const cfg = Object.assign(d.cfg, w.cfg||{}); return migrate(Object.assign(d, w, {cfg})); }
+    if(w && w.st){ const cfg = Object.assign(d.cfg, w.cfg||{}); return migrate(Object.assign(d, {oxReset:0}, w, {cfg})); }
     const o = JSON.parse(localStorage.getItem(LS_OLD));
-    if(o && o.st){ d.st=o.st; d.ok=o.ok||0; d.ng=o.ng||0; d.best=o.best||0; if(o.shuffle) d.cfg.order="shuffle"; return migrate(d); }
+    if(o && o.st){ d.oxReset=0; d.st=o.st; d.ok=o.ok||0; d.ng=o.ng||0; d.best=o.best||0; if(o.shuffle) d.cfg.order="shuffle"; return migrate(d); }
   }catch(e){}
   return d;
 }
 let S = load();
 function save(){ try{ localStorage.setItem(LS, JSON.stringify(S)); }catch(e){} }
+if(!S.oxReset){ for(const x of Q) if(x.t==="ox" && S.st[x.id]==="known") delete S.st[x.id]; S.oxReset = 1; save(); }
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
