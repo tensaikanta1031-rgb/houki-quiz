@@ -1,6 +1,6 @@
 /* 建築法規 一問一答 — Service Worker（オフライン対応）
    アプリを更新したら CACHE の番号を上げると、利用者の端末でも新しい版に入れ替わる。 */
-const CACHE = "houki-quiz-v8";
+const CACHE = "houki-quiz-v9";
 const CORE = ["./houki-quiz.html", "./manifest.json", "./icons/icon.svg"];
 const OPTIONAL = ["./", "./index.html", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png",
   ...[5,6,7,9,10,20,21].flatMap(n => [`./img/f${n}.jpg`, `./img/p${n}.jpg`])];

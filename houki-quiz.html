@@ -534,14 +534,17 @@ const PHOTO = [5,6,7,9,10,20,21];   // 図の問題：img/f番号.jpg＝図だ�
 /* ===== テーマ（練習問題番号のまとまり。問題データは変更せず、番号でグループ化） ===== */
 const THEMES = [
   {k:"base", ic:"📜", name:"法の基本と用語",       nos:[1,2,3]},
-  {k:"size", ic:"📐", name:"面積・高さ・階数・階段", nos:[4,5,6,7]},
-  {k:"env",  ic:"☀️", name:"採光・換気・設備",     nos:[8,9,10,11]},
+  {k:"size", ic:"📏", name:"面積・高さ・階数の決まり", nos:[4]},
+  {k:"env",  ic:"☀️", name:"採光・換気・設備",     nos:[8,11]},
   {k:"str",  ic:"🏗️", name:"構造",                 nos:[12,13,14]},
   {k:"fire", ic:"🚒", name:"避難・防災設備",       nos:[15]},
-  {k:"city", ic:"🏙️", name:"道路・用途・容積率",   nos:[16,17,20,21]},
+  {k:"city", ic:"🏙️", name:"道路・用途・容積率",   nos:[16,17]},
   {k:"proc", ic:"📋", name:"手続き・関係法令",     nos:[18,19]},
+  {k:"fig",  ic:"📐", name:"図・計算問題", nos:[5,6,7,9,10,20,21,99]},
 ];
-const themeOf = no => THEMES.find(t=>t.nos.includes(no));
+const OXCALC = ["8-1","8-9","15-5","16-12"];
+const tno = x => OXCALC.includes(x.id) ? 99 : x.no;
+const themeOf = x => THEMES.find(t=>t.nos.includes(tno(x)));
 const ALLNOS = [...new Set(Q.map(x=>x.no))].sort((a,b)=>a-b);
 const TYPE_NAME = {ox:"○×",fill:"穴埋め",calc:"計算・選択"};
 
@@ -575,6 +578,7 @@ function load(){
 }
 let S = load();
 function save(){ try{ localStorage.setItem(LS, JSON.stringify(S)); }catch(e){} }
+if(!S.figCat){ const f=THEMES.find(t=>t.k==="fig").nos.filter(n=>n!==99), c=S.cfg; if(f.every(n=>c.nos.includes(n))) c.nos=c.nos.concat(99); else if(c.tab==="theme"){ const rest=c.nos.filter(n=>!f.includes(n)); if(rest.length) c.nos=rest; } S.figCat=1; save(); }
 if(!S.oxReset){ for(const x of Q) if(x.t==="ox" && S.st[x.id]==="known") delete S.st[x.id]; S.oxReset = 1; save(); }
 
 const $ = id => document.getElementById(id);
@@ -592,7 +596,7 @@ let screen = "home";
 function show(id){ screen=id; ["home","play","result","note","fix"].forEach(s=>$(s).classList.toggle("hidden", s!==id)); window.scrollTo(0,0); }
 
 /* ===== ホーム（設定）画面 ===== */
-function inRange(x){ const c=S.cfg; return (c.nos.length===0 || c.nos.includes(x.no)) && c.types.includes(x.t); }
+function inRange(x){ const c=S.cfg; return (c.nos.length===0 || c.nos.includes(c.tab==="num" ? x.no : tno(x))) && c.types.includes(x.t); }
 function pool(){
   const c=S.cfg;
   return Q.filter(x => inRange(x) &&
@@ -614,10 +618,10 @@ function renderHome(){
   $("paneNum").classList.toggle("hidden", c.tab!=="num");
 
   $("themes").innerHTML = THEMES.map(t=>{
-    const qs = Q.filter(x=>t.nos.includes(x.no)), k = knownOf(qs);
+    const qs = Q.filter(x=>t.nos.includes(tno(x))), k = knownOf(qs);
     const on = t.nos.every(n=>c.nos.includes(n));
     const seq = t.nos.length>1 && t.nos.every((n,i)=>i===0 || n===t.nos[i-1]+1);
-    const range = seq ? `練習${t.nos[0]}〜${t.nos[t.nos.length-1]}` : "練習" + t.nos.join("・");
+    const range = seq ? `練習${t.nos[0]}〜${t.nos[t.nos.length-1]}` : "練習" + t.nos.filter(n=>n!==99).join("・") + (t.nos.includes(99) ? "＋計算がいる○×" : "");
     return `<button class="theme ${on?"on":""}" data-k="${t.k}"><div class="ic">${t.ic}</div><b>${t.name}</b>
       <span>${range}｜${qs.length}問｜覚えた${k}</span><div class="mbar"><i style="width:${k/qs.length*100}%"></i></div></button>`;
   }).join("");
@@ -628,7 +632,7 @@ function renderHome(){
   }).join("");
 
   const p = pool().length, n = (c.count && c.count<p) ? c.count : p;
-  const rangeTxt = c.nos.length===0 ? "全範囲" : "練習 " + c.nos.slice().sort((a,b)=>a-b).join(", ");
+  const rangeTxt = c.nos.length===0 ? "全範囲" : "練習 " + c.nos.filter(n=>n!==99).sort((a,b)=>a-b).join(", ") + (c.tab==="theme" && c.nos.includes(99) ? "＋計算がいる○×" : "");
   $("summary").innerHTML = p ? `${esc(rangeTxt)}・対象 <b>${p}</b>問 → 今回 <b>${n}</b>問に挑戦！`
     : (c.target==="yet" ? "🎉 この範囲に「まだ」の問題はありません！" : c.target==="new" ? "🎉 この範囲は全部学習済みです！" : "該当する問題がありません。設定を変えてください。");
   $("startBtn").disabled = !p;
@@ -684,10 +688,11 @@ $("nums").onclick = e=>{
   const b=e.target.closest(".num"); if(!b) return;
   const n=+b.dataset.no, c=S.cfg;
   c.nos = c.nos.includes(n) ? c.nos.filter(v=>v!==n) : c.nos.concat(n);
+  { const f=THEMES.find(t=>t.k==="fig").nos.filter(v=>v!==99); c.nos=c.nos.filter(v=>v!==99); if(f.every(v=>c.nos.includes(v))) c.nos.push(99); }
   save(); sfx("tap"); renderHome();
 };
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{ S.cfg.tab=b.dataset.tab; save(); renderHome(); });
-$("selAll").onclick = ()=>{ S.cfg.nos = ALLNOS.slice(); save(); renderHome(); };
+$("selAll").onclick = ()=>{ S.cfg.nos = ALLNOS.concat(99); save(); renderHome(); };
 $("selNone").onclick = ()=>{ S.cfg.nos = []; save(); renderHome(); };
 $("soundBtn").onclick = ()=>{ S.sound=!S.sound; save(); renderHome(); sfx("tap"); };
 $("resetBtn").onclick = ()=>{
@@ -720,7 +725,7 @@ function startGame(list){
 
 function renderQ(){
   cancelAuto();
-  const x = G.deck[G.pos], r = G.res[G.pos], st = S.st[x.id], th = themeOf(x.no);
+  const x = G.deck[G.pos], r = G.res[G.pos], st = S.st[x.id], th = themeOf(x);
   G.revealed = !!r;
   updateHud();
   let bn = 0; const many = Array.isArray(x.a) && x.a.length>1;
